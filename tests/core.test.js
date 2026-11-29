@@ -84,3 +84,32 @@ test('офлайн: всички файлове на приложението с
   const walk = (dir) => readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]));
   [...walk('js'), ...walk('data')].forEach((f) => assert.ok(listed.includes(f), 'не е в sw.js: ' + f));
 });
+
+test('зима: спешни ситуации и търсене', () => {
+  assert.ok(triage('кучето глътна гирлянд').sos.includes('xmas_decor'));
+  assert.ok(triage('прегриза батерия').sos.includes('batteries'));
+  assert.ok(triage('ближе сол от тротоара').sos.includes('winter_salt'));
+  assert.ok(triage('пропадна в леда на езерото').sos.includes('ice_water'));
+  const top = (q) => { const r = search(q, adult).results[0]; return r && r.type + ':' + r.item.id; };
+  assert.equal(top('трябва ли палто'), 'article:winter_coat');
+  assert.equal(top('може ли сарми'), 'food:sarmi');
+  assert.equal(top('коледна звезда'), 'food:poinsettia');
+});
+
+test('зима: палто според кучето', async () => {
+  const { coatAdvice } = await import('../js/profile.js');
+  assert.equal(coatAdvice({ breedId: 'chihuahua', birthDate: '2020-01-01' }).need, 'yes');
+  assert.equal(coatAdvice({ breedId: 'husky', birthDate: '2020-01-01' }).need, 'no');
+  assert.equal(coatAdvice({ breedId: 'labrador', birthDate: '2020-01-01' }).need, 'maybe');
+  const d = new Date(); d.setFullYear(d.getFullYear() - 10);
+  assert.equal(coatAdvice({ breedId: 'labrador', birthDate: d.toISOString().slice(0, 10) }).need, 'yes');
+});
+
+test('зима: план за Нова година покрива 20.12–01.01', async () => {
+  const { NYE_PLAN, nyeTaskFor, season } = await import('../data/care.js');
+  assert.equal(NYE_PLAN.length, 13);
+  assert.equal(nyeTaskFor(new Date(2026, 11, 31)).day, '12-31');
+  assert.equal(nyeTaskFor(new Date(2026, 11, 10)), null);
+  assert.ok(season(new Date(2026, 0, 20)).winter && !season(new Date(2026, 5, 1)).winter);
+});
+

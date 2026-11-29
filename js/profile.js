@@ -1,6 +1,7 @@
 // Извличане на персонализационни данни от профила на кучето
 import { BREEDS, SIZE_CLASSES, adultSize, flagsFor } from '../data/breeds.js';
 import { parseISO } from './util.js';
+import { season } from '../data/care.js';
 
 export const ALLERGENS = {
   chicken: 'пилешко', beef: 'говеждо/телешко', pork: 'свинско', lamb: 'агнешко', fish: 'риба', egg: 'яйца', dairy: 'млечни продукти', wheat: 'пшеница', soy: 'соя',
@@ -90,7 +91,28 @@ export function profileFlags(dog) {
   if (dog.repro === 'pregnant' || dog.repro === 'lactating') f.add('repro');
   const size = adultSize(dog);
   if (size) f.add('size:' + size);
+  const se = season();
+  if (se.winter) f.add('winter');
+  if (se.holidays) f.add('holidays');
+  if (se.nye) f.add('nye');
+  if (coatAdvice(dog, f).need === 'yes') f.add('needs_coat');
   return f;
+}
+
+// „Трябва ли палто?“ – по PDSA: тънка козина, малки породи, кученца, възрастни, слаби или болни кучета
+export function coatAdvice(dog, f = null) {
+  const flags = f || new Set(flagsFor(dog));
+  const stage = lifeStage(dog);
+  const why = [];
+  if (flags.has('cold_hardy')) return { need: 'no', why: ['Породата е пригодена за студ (като хъски и маламут) – обикновено няма нужда от палто.'] };
+  if (flags.has('thin_coat')) why.push('тънка, къса козина');
+  if (flags.has('small_cold') || adultSize(dog) === 'toy') why.push('малък размер – изстива бързо');
+  if (stage === 'puppy') why.push('кученце');
+  if (stage === 'senior') why.push('в напреднала възраст');
+  if (dog.bcs && dog.bcs <= 3) why.push('по-слабо от идеалното');
+  if ((dog.conditions || []).some((c) => SERIOUS.includes(c))) why.push('има здравословен проблем');
+  if (why.length) return { need: 'yes', why };
+  return { need: 'maybe', why: ['Здраво куче с гъста козина, което се движи, обикновено е добре без палто. Ако трепери или забавя ход – приберете го на топло; при дъжд и вятър помага непромокаемо палто.'] };
 }
 
 export function dogSummary(dog) {

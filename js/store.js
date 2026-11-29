@@ -90,6 +90,14 @@ export const store = {
   },
   checksToday(dogId) { return state.checks[todayISO() + ':' + dogId] || {}; },
 
+  // План „Спокойна Нова година“ – отметки по сезон (ключ: годината на 31 декември) и куче
+  nyeDone(dogId, seasonYear) { return (state.nye || {})[seasonYear + ':' + dogId] || {}; },
+  toggleNye(dogId, seasonYear, day) {
+    state.nye = state.nye || {};
+    const k = seasonYear + ':' + dogId; const c = state.nye[k] || (state.nye[k] = {});
+    c[day] = !c[day]; save();
+  },
+
   pushHistory(q) {
     state.history = [q, ...state.history.filter((x) => x !== q)].slice(0, 8);
     save();

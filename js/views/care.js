@@ -1,10 +1,11 @@
 import { esc, $, fmtDate, todayISO, addDays, daysBetween, download, toast, uid } from '../util.js';
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { ARTICLES, CARE_CATS, EVENT_TYPES } from '../../data/care.js';
+import { ARTICLES, CARE_CATS, EVENT_TYPES, NYE_PLAN, season } from '../../data/care.js';
 import { topbar, sourcesList, disclaimer } from '../components.js';
-import { profileFlags } from '../profile.js';
+import { profileFlags, coatAdvice } from '../profile.js';
 
+const COAT_TXT = { yes: 'Да, препоръчително', no: 'Обикновено не е нужно', maybe: 'Обикновено не – следете за треперене' };
 const tabs = (on) => `<nav class="seg" style="margin:4px 0 12px">${[['for', 'За кучето'], ['calendar', 'Календар'], ['all', 'Всички теми']].map(([k, l]) => `<a href="#/care/${k}" class="${on === k ? 'on' : ''}">${l}</a>`).join('')}</nav>`;
 const INTEREST_ART = { pulling: ['pulling'], alone: ['alone'], fireworks: ['fireworks_training'], car: ['car'], weight: ['bcs', 'weight_loss'], puppy: ['vaccines', 'deworming', 'change_food'], senior: ['checkups', 'life_stage'], travel: ['travel_eu'] };
 
@@ -19,6 +20,9 @@ export function careView(root, params, sub = 'for') {
   }
   const f = profileFlags(dog);
   const ids = new Set();
+  const se = season();
+  if (se.nye || se.holidays) ['nye_plan', 'xmas_home', 'xmas_dinner'].forEach((x) => ids.add(x));
+  if (se.winter) ['winter_coat', 'winter_walks', 'winter_active'].forEach((x) => ids.add(x));
   (dog.interests || []).forEach((i) => (INTEREST_ART[i] || []).forEach((x) => ids.add(x)));
   ARTICLES.filter((a) => a.show.some((s) => f.has(s))).forEach((a) => ids.add(a.id));
   ['feeding_basics', 'bg_law', 'vector'].forEach((x) => ids.add(x));
@@ -34,11 +38,13 @@ export function careView(root, params, sub = 'for') {
 }
 
 export function articleView(root, id) {
+  if (id === 'nye_plan') { location.replace('#/care/nye'); return; }
   const a = ARTICLES.find((x) => x.id === id);
   if (!a) { root.innerHTML = topbar('Няма такава тема', { back: '#/care' }); return; }
   root.innerHTML = `${topbar(CARE_CATS[a.cat], { back: '#/care' })}<div class="view prose">
     <h2 style="margin:4px 0 6px;font-size:1.35rem">${esc(a.title)}</h2>
     <div class="box info"><b>Накратко:</b> ${esc(a.summary)}</div>
+    ${a.id === 'winter_coat' ? coatBox() : ''}
     ${a.body.map((b) => `${b.h ? `<h3>${esc(b.h)}</h3>` : ''}${b.p ? `<p>${esc(b.p)}</p>` : ''}${b.list ? `<ul>${b.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`).join('')}
     ${sourcesList(a.src)}
     ${disclaimer()}</div>`;
@@ -115,6 +121,47 @@ function calendar(root, dog) {
     }
     if (t.dataset.del) { store.removeEvent(t.dataset.del); render(); }
     if (t.dataset.ics) { const ev = evs.find((x) => x.id === t.dataset.ics); download(`${ev.type}-${ev.date}.ics`, icsFor([ev], dog), 'text/calendar'); }
+  });
+  render();
+}
+
+function coatBox() {
+  const dog = store.activeDog();
+  const c = coatAdvice(dog);
+  return `<div class="box ${c.need === 'yes' ? 'dont' : 'do'}"><h4>За ${esc(dog.name)}: ${COAT_TXT[c.need]}</h4><ul>${c.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+}
+
+// ===== План „Спокойна Нова година“ =====
+export function nyePlanView(root) {
+  const dog = store.activeDog();
+  const now = new Date();
+  const year = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear(); // сезонът е по 31 декември
+  const todayKey = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const dateOf = (day) => (day.startsWith('01') ? `${year + 1}-${day}` : `${year}-${day}`);
+  function render() {
+    const done = store.nyeDone(dog.id, year);
+    const n = NYE_PLAN.filter((x) => done[x.day]).length;
+    root.innerHTML = `${topbar('Спокойна Нова година', { back: '#/care' })}<div class="view">
+      <div class="box info small">По една малка задача на ден от 20 декември до 1 януари – за да мине новогодишната нощ спокойно за ${esc(dog.name)}. Отбелязвайте направеното.</div>
+      <div class="row between small muted" style="margin:6px 2px"><span>Готови: ${n} от ${NYE_PLAN.length}</span><button class="btn sm ghost" data-act="ics">${icon('download', 'sm')} В календара</button></div>
+      ${NYE_PLAN.map((x) => {
+        const today = x.day === todayKey;
+        const [m, d] = x.day.split('-');
+        return `<div class="card ${today ? '' : 'flat'}" style="${today ? 'border:2px solid var(--brand)' : ''}">
+          <button class="check ${done[x.day] ? 'done' : ''}" data-day="${x.day}" style="border:0;padding:0"><span class="box-ck">${done[x.day] ? icon('check', 'sm') : ''}</span><span class="t"><b>${Number(d)} ${m === '12' ? 'декември' : 'януари'}${today ? ' · днес' : ''}</b> – ${esc(x.title)}</span></button>
+          <p class="small" style="margin:8px 0 0">${esc(x.text)}</p></div>`;
+      }).join('')}
+      <a class="item" href="#/sos/fireworks"><span style="color:var(--danger)">${icon('sos')}</span><span class="grow"><span class="t">SOS: паника от фойерверки</span></span>${icon('chevron', 'chev')}</a>
+      ${sourcesList(['pdsa_fireworks', 'pdsa_nye', 'pdsa_xmas_dinner', 'pdsa_xmas_calm'])}
+      ${disclaimer()}</div>`;
+  }
+  root.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-day]');
+    if (d) { store.toggleNye(dog.id, year, d.dataset.day); render(); return; }
+    if (e.target.closest('[data-act="ics"]')) {
+      const evs = NYE_PLAN.map((x) => ({ id: 'nye-' + x.day + '-' + year, type: 'other', date: dateOf(x.day), title: 'Нова година: ' + x.title, note: x.text }));
+      download(`nova-godina-${dog.name}.ics`, icsFor(evs, dog), 'text/calendar');
+    }
   });
   render();
 }

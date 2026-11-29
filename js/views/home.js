@@ -4,12 +4,14 @@ import { store } from '../store.js';
 import { search } from '../engine/search.js';
 import { aiEnabled, askAI } from '../engine/ai.js';
 import { avatar, emergencyCard, resultItem, disclaimer, sourcesList, vetCallBar } from '../components.js';
-import { dogSummary, profileFlags, STAGE_LABEL, lifeStage } from '../profile.js';
-import { dailyTips, EVENT_TYPES } from '../../data/care.js';
+import { dogSummary, profileFlags, STAGE_LABEL, lifeStage, coatAdvice } from '../profile.js';
+import { dailyTips, EVENT_TYPES, season, nyeTaskFor } from '../../data/care.js';
 import { SOS } from '../../data/sos.js';
 import { isStandalone } from '../install.js';
 
-const QUICK = ['Може ли да яде банан?', 'Кучето повръща', 'Колко храна да давам?', 'Как да махна кърлеж?', 'Дърпа на повода', 'Страх от фойерверки'];
+const QUICK_BASE = ['Може ли да яде банан?', 'Кучето повръща', 'Колко храна да давам?', 'Как да махна кърлеж?', 'Дърпа на повода', 'Страх от фойерверки'];
+const QUICK_WINTER = ['Трябва ли палто?', 'Ближе сол от тротоара', 'Може ли от коледната трапеза?', 'Глътна гирлянд', 'Страх от фойерверки', 'Кучето повръща'];
+const QUICK = season().winter ? QUICK_WINTER : QUICK_BASE;
 
 export function homeView(root, params) {
   const dog = store.activeDog();
@@ -64,6 +66,24 @@ export function homeView(root, params) {
     }).join('')}`;
   }
 
+  // Зимен режим (15 ноември – 15 март): най-важното за сезона, нагодено към кучето
+  function winterHTML() {
+    const se = season();
+    if (!se.winter) return '';
+    const coat = coatAdvice(dog);
+    const nye = nyeTaskFor();
+    const rows = [];
+    if (se.nye && nye) rows.push(['#/care/nye', 'flame', 'План за Нова година – днес', nye.title]);
+    rows.push(['#/care/a/winter_coat', 'shield', coat.need === 'yes' ? `Палто: да – ${esc(dog.name)} изстива бързо` : coat.need === 'no' ? 'Палто: обикновено не е нужно' : 'Палто: обикновено не, следете за треперене', coat.need === 'yes' ? coat.why.join(', ') : 'Защо и как да изберете']);
+    rows.push(['#/care/a/winter_walks', 'paw', 'Сол, сняг, лед и тъмнина', 'Измивайте лапите; без разходки по замръзнали водоеми']);
+    if (se.holidays) rows.push(['#/care/a/xmas_home', 'sparkle', 'Безопасни празници', 'Гирлянд, елха, коледни растения, трапеза']);
+    else rows.push(['#/care/a/winter_active', 'heart', 'Активно и през зимата', 'Игри вкъщи и по-малко калории при по-малко движение']);
+    if (se.holidays && !se.nye) rows.push(['#/care/nye', 'flame', 'План „Спокойна Нова година“', 'Започва на 20 декември – по една задача на ден']);
+    return `<section class="card winter"><div class="row between"><h2>❄️ Зимен режим</h2><span class="tiny muted">за ${esc(dog.name)}</span></div>
+      ${rows.map(([href, ic, t, sub]) => `<a class="item" href="${href}" style="box-shadow:none;margin:6px 0"><span style="color:var(--accent)">${icon(ic)}</span><span class="grow"><span class="t">${t}</span><span class="s" style="display:block">${sub}</span></span>${icon('chevron', 'chev')}</a>`).join('')}
+    </section>`;
+  }
+
   function personalHTML() {
     const out = [];
     if (f.has('brachy')) out.push(['heatstroke', 'Плоскомуцунеста порода – висок риск от прегряване. Вижте признаците.']);
@@ -101,7 +121,7 @@ export function homeView(root, params) {
         ${st.q ? '' : `<div class="chips" id="qchips">${(hist.length ? hist.slice(0, 3) : []).concat(QUICK).slice(0, 6).map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
       </section>
       ${resultsHTML()}
-      ${st.q ? `<button class="btn ghost block" data-act="clear" style="margin-top:8px">Нов въпрос</button>` : `${installHTML()}${personalHTML()}${tipsHTML()}${upcomingHTML()}`}
+      ${st.q ? `<button class="btn ghost block" data-act="clear" style="margin-top:8px">Нов въпрос</button>` : `${installHTML()}${winterHTML()}${personalHTML()}${tipsHTML()}${upcomingHTML()}`}
       ${disclaimer()}
     </div>`;
   }

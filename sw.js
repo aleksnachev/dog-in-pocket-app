@@ -1,5 +1,5 @@
 // Service worker – офлайн работа. При промяна на файловете увеличете VERSION.
-const VERSION = 'kvd-0.2.0';
+const VERSION = 'kvd-0.3.0';
 const ASSETS = [
   './',
   './index.html',

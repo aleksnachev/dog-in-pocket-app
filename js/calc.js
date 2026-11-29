@@ -2,6 +2,7 @@
 // и WSAVA (лакомства < 10% от дневните калории). Резултатът е ОРИЕНТИРОВЪЧНА начална стойност.
 import { ACTIVITY, lifeStage, ageWeeks, ageMonths, expectedAdultWeight, breedOf, profileFlags } from './profile.js';
 import { adultSize } from '../data/breeds.js';
+import { season } from '../data/care.js';
 
 const mw = (kg) => Math.pow(kg, 0.75);
 
@@ -95,6 +96,7 @@ export function energyPlan(dog) {
 }
 
 function finish(out, dog, flags) {
+  if (season().winter) out.notes.push('Зима: ако кучето се движи по-малко от обикновено, може да наддаде – следете теглото и при нужда намалете порцията (PDSA).');
   out.treatKcal = out.kcal * 0.10;
   out.src.push('wsava_treats');
   const kcalKg = Number(dog.foodKcalPerKg) || null;

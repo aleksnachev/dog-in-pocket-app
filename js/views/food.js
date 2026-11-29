@@ -1,7 +1,8 @@
 import { esc, $ } from '../util.js';
 import { icon } from '../icons.js';
 import { store } from '../store.js';
-import { FOODS, FOOD_CATS } from '../../data/foods.js';
+import { FOODS, FOOD_CATS, HOLIDAY_FOODS } from '../../data/foods.js';
+import { season } from '../../data/care.js';
 import { RECIPES } from '../../data/recipes.js';
 import { SOS } from '../../data/sos.js';
 import { foodFor, recipeFor, VERDICT, treatLine } from '../personalize.js';
@@ -23,7 +24,8 @@ function foodSearch(root, dog, params) {
   const st = { q: params.get('q') || '', cat: params.get('cat') || '' };
   function list() {
     let items = FOODS.map((f) => ({ f, p: foodFor(f, dog) }));
-    if (st.cat) items = items.filter((x) => x.f.cat === st.cat);
+    if (st.cat === 'holiday') items = items.filter((x) => HOLIDAY_FOODS.includes(x.f.id));
+    else if (st.cat) items = items.filter((x) => x.f.cat === st.cat);
     const q = tokens(st.q);
     if (q.length) {
       items = items.map((x) => ({ ...x, s: Math.max(...[x.f.name, ...x.f.aliases].map((a) => phraseScore(q, tokens(a))), ...[x.f.name, ...x.f.aliases].map((a) => phraseScore(tokens(a), q))) }))
@@ -35,7 +37,7 @@ function foodSearch(root, dog, params) {
   function render(keepFocus) {
     root.innerHTML = `${topbar('Хранене')}<div class="view">${tabs('search')}
       <div class="searchbar">${icon('search', 'sm')}<input id="fq" type="search" placeholder="Банан, сирене, грозде, кости…" value="${esc(st.q)}" autocomplete="off" aria-label="Търси храна"></div>
-      <div class="chips" style="margin:10px 0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px"><button class="chip ${!st.cat ? 'on' : ''}" data-cat="">Всички</button>${Object.entries(FOOD_CATS).map(([k, v]) => `<button class="chip ${st.cat === k ? 'on' : ''}" data-cat="${k}" style="white-space:nowrap">${v}</button>`).join('')}</div>
+      <div class="chips" style="margin:10px 0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px"><button class="chip ${!st.cat ? 'on' : ''}" data-cat="">Всички</button>${season().winter ? `<button class="chip ${st.cat === 'holiday' ? 'on' : ''}" data-cat="holiday" style="white-space:nowrap">🎄 Празници</button>` : ''}${Object.entries(FOOD_CATS).map(([k, v]) => `<button class="chip ${st.cat === k ? 'on' : ''}" data-cat="${k}" style="white-space:nowrap">${v}</button>`).join('')}</div>
       <div class="row small muted" style="flex-wrap:wrap;gap:12px;margin:4px 0 6px">${Object.values(VERDICT).map((v) => `<span class="row" style="gap:6px"><span class="dot ${v.cls}"></span>${v.short}</span>`).join('')}</div>
       <div id="fl">${list()}</div>${disclaimer()}</div>`;
     if (keepFocus) { const i = $('#fq', root); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }

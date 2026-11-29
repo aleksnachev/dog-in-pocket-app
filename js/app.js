@@ -5,7 +5,7 @@ import { onboardingView } from './views/onboarding.js';
 import { homeView } from './views/home.js';
 import { foodView, foodItemView, recipeView } from './views/food.js';
 import { sosView, sosItemView, vetNoteView } from './views/sos.js';
-import { careView, articleView } from './views/care.js';
+import { careView, articleView, nyePlanView } from './views/care.js';
 import { myDogView, editView, settingsView, aboutView } from './views/mydog.js';
 import { installView } from './views/install.js';
 import { isStandalone, installDismissed } from './install.js';
@@ -59,6 +59,7 @@ function route() {
     else sosView(view);
   } else if (a === 'care') {
     if (b === 'a') articleView(view, c);
+    else if (b === 'nye') nyePlanView(view);
     else careView(view, params, b || 'for');
   } else if (a === 'me') {
     if (b === 'edit') editView(view, params); else myDogView(view);

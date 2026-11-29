@@ -106,3 +106,25 @@ export function aspcaPlant(slug, name) {
   if (!SOURCES[key]) SOURCES[key] = { org: 'ASPCA Animal Poison Control', title: 'Toxic and Non-toxic Plants: ' + name, url: ASPCA_PLANT + slug, checked: C };
   return key;
 }
+
+// ===== Зима и празници (проверено 2026-11-29) =====
+const W = '2026-11-29';
+const PB = 'https://www.pdsa.org.uk/what-we-do/blog/';
+Object.assign(SOURCES, {
+  pdsa_winter: { org: 'PDSA', title: 'Pet care advice for winter', url: PB + 'pet-care-advice-for-winter', checked: W },
+  pdsa_coat: { org: 'PDSA', title: 'Vet Q&A: Does my dog need to wear a coat on winter walks?', url: PB + 'vet-qa-does-my-dog-need-to-wear-a-coat-on-winter-walks', checked: W },
+  pdsa_cold_active: { org: 'PDSA', title: 'Tips for keeping your dog active in cold weather', url: PB + 'tips-for-keeping-your-dog-active-in-cold-weather', checked: W },
+  pdsa_hypothermia: { org: 'PDSA', title: 'Hypothermia in pets', url: 'https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/hypothermia-in-pets', checked: W },
+  pdsa_xmas_dinner: { org: 'PDSA', title: 'Vet Q&A: Can we feed the dog Christmas dinner?', url: PB + 'vet-qa-can-we-feed-the-dog-christmas-dinner', checked: W },
+  pdsa_xmas: { org: 'PDSA', title: 'How to have a pet-friendly Christmas', url: PB + 'how-to-have-a-pet-friendly-christmas', checked: W },
+  pdsa_xmas_decor: { org: 'PDSA', title: 'Dangerous Christmas decorations to be aware of', url: PB + 'dangerous-christmas-decorations-to-be-aware-of-if-you-re-a-pet-owner', checked: W },
+  pdsa_xmas_plants: { org: 'PDSA', title: 'Five Christmas plants that are dangerous to pets', url: PB + 'five-christmas-plants-that-are-dangerous-to-pets', checked: W },
+  pdsa_xmas_objects: { org: 'PDSA', title: '8 of the oddest Christmas-themed objects pet patients have eaten', url: PB + '8-of-the-oddest-christmas-themed-objects-pet-patients-have-eaten', checked: W },
+  pdsa_xmas_calm: { org: 'PDSA', title: 'Pets at Christmas: keeping pets calm and happy', url: PB + 'pets-at-christmas-keeping-pets-calm-and-happy', checked: W },
+  pdsa_nye: { org: 'PDSA', title: 'Prep your pet for New Year’s Eve', url: PB + 'prep-your-pet-for-new-year-s-eve', checked: W },
+  pdsa_r_xmas_dinner: { org: 'PDSA', title: 'Homemade Christmas dinner recipe for cats and dogs', url: PB + 'homemade-christmas-dinner-recipe-for-cats-and-dogs', checked: W },
+  ppl_salt: { org: 'Pet Poison Helpline', title: 'Salt', url: 'https://www.petpoisonhelpline.com/poison/salt/', checked: W },
+  ppl_batteries: { org: 'Pet Poison Helpline', title: 'Batteries', url: 'https://www.petpoisonhelpline.com/poison/batteries/', checked: W },
+  bluecross_winter: { org: 'Blue Cross', title: 'Advice for dogs and puppies in winter', url: 'https://www.bluecross.org.uk/advice/dog/dogs-in-winter', checked: W, note: 'прочетено чрез резюме от търсачка' },
+  rspca_winter: { org: 'RSPCA', title: 'Winter & cold weather care for dogs', url: 'https://www.rspca.org.uk/adviceandwelfare/seasonal/winter/pets/dogs', checked: W, note: 'прочетено чрез резюме от търсачка' },
+});
